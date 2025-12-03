@@ -5,14 +5,13 @@ import { componentTagger } from "lovable-tagger";
 
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "0.0.0.0",
+    host: "localhost",
     port: 5000,
-    strictPort: true,
-    allowedHosts: true,
+    strictPort: false,
     hmr: {
-      host: process.env.REPLIT_DEV_DOMAIN,
-      protocol: "wss",
-      clientPort: 443,
+      host: "localhost",
+      port: 5000,
+      protocol: "ws",
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),

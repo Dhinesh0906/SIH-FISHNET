@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+// Hardcoded multilingual labels without touching locale files
 import { Heart, MessageCircle, Share, MapPin, Calendar, Fish } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -44,11 +44,33 @@ export const PostCard = ({
   isLiked, 
   className 
 }: PostCardProps) => {
-  const { t, i18n } = useTranslation();
+  const getLang = () => (typeof window !== 'undefined' ? localStorage.getItem('fishnet_language') || 'en' : 'en');
+  const lang = getLang();
+  const dict: Record<string, Record<string, string>> = {
+    en: {
+      post_offline: 'Offline',
+      post_weight: 'Estimated Weight',
+      post_health_score: 'Health Score',
+      post_view_all_comments: 'View all comments',
+    },
+    ta: {
+      post_offline: 'ஆஃப்லைன்',
+      post_weight: 'மதிப்பிடப்பட்ட எடை',
+      post_health_score: 'உடல் நலம் மதிப்பெண்',
+      post_view_all_comments: 'அனைத்து கருத்துகளையும் காண்க',
+    },
+    hi: {
+      post_offline: 'ऑफ़लाइन',
+      post_weight: 'अनुमानित वजन',
+      post_health_score: 'स्वास्थ्य स्कोर',
+      post_view_all_comments: 'सभी टिप्पणियाँ देखें',
+    },
+  };
+  const tr = (key: string, fallback?: string) => (dict[lang]?.[key] ?? fallback ?? dict.en[key] ?? key);
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const formatTimeAgo = (timestamp: string) => {
-    const locale = localeMap[i18n.language] || enUS;
+    const locale = localeMap[lang] || enUS;
     const distance = formatDistanceToNow(new Date(timestamp), { locale, addSuffix: true });
     return distance;
   };
@@ -80,7 +102,7 @@ export const PostCard = ({
             <h3 className="font-semibold text-foreground">{post.user.name}</h3>
             {post.isOffline && (
               <Badge variant="outline" className="text-xs bg-warning/10 text-warning border-warning/20">
-                {t('post.offline')}
+                {tr('post_offline')}
               </Badge>
             )}
           </div>
@@ -121,7 +143,7 @@ export const PostCard = ({
         <div className="absolute top-4 left-4 right-4">
           <Badge className="bg-black/70 text-white backdrop-blur-sm border-white/20">
             <Fish className="h-3 w-3 mr-1" />
-            {translateSpecies(post.species, t)}
+            {translateSpecies(post.species, (key: string) => key)}
           </Badge>
         </div>
 
@@ -144,11 +166,11 @@ export const PostCard = ({
         {/* Fish Details */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <div className="text-xs text-muted-foreground mb-1">{t('post.weight')}</div>
+            <div className="text-xs text-muted-foreground mb-1">{tr('post_weight')}</div>
             <div className="font-semibold text-foreground">{post.estimatedWeight.toFixed(1)} kg</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground mb-1">{t('post.healthScore')}</div>
+            <div className="text-xs text-muted-foreground mb-1">{tr('post_health_score')}</div>
             <div className="flex items-center gap-2">
               <Progress 
                 value={post.healthScore} 
@@ -237,7 +259,7 @@ export const PostCard = ({
                 onClick={() => onComment(post.id)}
                 className="text-muted-foreground hover:text-foreground p-0 h-auto"
               >
-                {t('post.viewAllComments', { count: post.comments.length })}
+                {tr('post_view_all_comments')} ({post.comments.length})
               </Button>
             )}
           </div>

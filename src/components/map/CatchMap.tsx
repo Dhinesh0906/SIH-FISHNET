@@ -192,11 +192,17 @@ export const CatchMap = ({ onCatchSelect, className }: CatchMapProps) => {
         "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
     });
 
+    // Relax bounds to allow free panning/zooming; removing restrictive maxBounds prevents snapping
     const map = L.map(containerRef.current, {
-      center: [20.5937, 78.9629],
+      center: [15.0, 78.0],
       zoom: 5,
       zoomControl: false,
       attributionControl: false,
+      // Allow panning beyond any bounds to keep the map interactive
+      // Removing maxBounds and setting viscosity to 0 prevents auto-snap back
+      maxBoundsViscosity: 0,
+      minZoom: 4,
+      worldCopyJump: true,
     });
 
     // use a light basemap for a light-themed UI
@@ -480,7 +486,7 @@ export const CatchMap = ({ onCatchSelect, className }: CatchMapProps) => {
           </CardContent>
         </Card>
       </div>
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] w-[calc(100%-3rem)] max-w-lg">
+      <div className="absolute bottom-[15%] left-1/2 -translate-x-1/2 z-[1000] w-[calc(100%-3rem)] max-w-lg">
         <Card className="bg-white/90 backdrop-blur-sm shadow-2xl border border-slate-200">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">

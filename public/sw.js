@@ -10,17 +10,21 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/favicon.ico',
   '/placeholder.svg',
+  '/news/local-news.json',
   '/models/species.json',
   '/models/model.tflite',
+  // WebLLM runtime and models (add these as they become available)
+  '/web-llm/webllm.mjs',
+  '/web-llm/webllm.js',
+  '/js/webllm.mjs',
+  '/js/webllm.js',
   // Core app routes
   '/analyze',
   '/map', 
   '/history',
   '/profile',
   '/feed'
-];
-
-// Network-first resources (try network, fallback to cache)
+];// Network-first resources (try network, fallback to cache)
 const NETWORK_FIRST = [
   '/api/',
   'https://api.',

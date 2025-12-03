@@ -3,11 +3,13 @@ export type LocalCatch = {
   id: string;
   createdAt: number;
   species: string;
+  speciesLabel?: string;
   image: string;   // base64 or blob URL
   lat: number;
   lng: number;
   healthScore?: number;
   confidence?: number;
+  estimatedWeight?: number;
 };
 
 const KEY = 'localCatches';

@@ -126,51 +126,90 @@ const HistoryList = ({
   onCatchSelect: (c: FishCatch) => void;
   items: FishCatch[];
   t: TFunction;
-}) => (
-  <motion.div
-    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-    initial="hidden"
-    animate="visible"
-    variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
-  >
-    {items.map((c) => (
-      <motion.div
-        key={c.id}
-        onClick={() => onCatchSelect(c)}
-        className="bg-slate-800/50 rounded-xl border border-sky-400/20 overflow-hidden cursor-pointer group hover:border-sky-400/50 transition-all"
-        variants={{
-          hidden: { opacity: 0, y: 20 },
-          visible: { opacity: 1, y: 0 },
-        }}
-        whileHover={{ scale: 1.03 }}
-      >
-        <img
-          src={c.image_data}
-          alt={c.species}
-          className="w-full h-48 object-cover"
-        />
-        <div className="p-4">
-          <p className="font-bold text-lg text-white group-hover:text-sky-400 transition-colors">
-            {translateSpecies(c.species, t)}
-          </p>
-          <p className="text-sm text-gray-400">
-            {new Date(c.timestamp).toLocaleDateString()}
-          </p>
-          <div className="flex items-center gap-4 mt-3 text-xs text-gray-300">
-            <span className="flex items-center gap-1.5">
-              <Zap size={14} className="text-sky-400" />{" "}
-              {c.confidence.toFixed(0)}% {t('analyze.confidence')}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Droplet size={14} className="text-emerald-400" />{" "}
-              {c.health_score.toFixed(0)}% {t('history.healthScore', { defaultValue: 'Health' })}
-            </span>
+}) => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  return (
+    <motion.div
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      initial="hidden"
+      animate="visible"
+      variants={{ visible: { transition: { staggerChildren: 0.05 } } }}
+    >
+      {items.map((c, index) => (
+        <motion.div
+          key={c.id}
+          onClick={() => onCatchSelect(c)}
+          className="bg-slate-800/50 rounded-xl border border-sky-400/20 overflow-hidden cursor-pointer group hover:border-sky-400/50 transition-all relative"
+          variants={{
+            hidden: { opacity: 0, y: 20 },
+            visible: { opacity: 1, y: 0 },
+          }}
+          whileHover={{ scale: 1.03 }}
+          onMouseEnter={() => setHoveredIndex(index)}
+          onMouseLeave={() => setHoveredIndex(null)}
+        >
+          <img
+            src={c.image_data}
+            alt={c.species}
+            className="w-full h-48 object-cover"
+          />
+          <div className="p-4">
+            <p className="font-bold text-lg text-white group-hover:text-sky-400 transition-colors">
+              {translateSpecies(c.species, t)}
+            </p>
+            <p className="text-sm text-gray-400">
+              {new Date(c.timestamp).toLocaleDateString()}
+            </p>
+            <div className="flex items-center gap-4 mt-3 text-xs text-gray-300">
+              <span className="flex items-center gap-1.5">
+                <Zap size={14} className="text-sky-400" />{" "}
+                {c.confidence.toFixed(0)}% {t('analyze.confidence')}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <Droplet size={14} className="text-emerald-400" />{" "}
+                {c.health_score.toFixed(0)}% {t('history.healthScore', { defaultValue: 'Health' })}
+              </span>
+            </div>
           </div>
-        </div>
-      </motion.div>
-    ))}
-  </motion.div>
-);
+
+          <AnimatePresence>
+            {hoveredIndex === index && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="absolute inset-0 bg-slate-900/85 backdrop-blur-sm rounded-xl flex flex-col items-center justify-center p-4 text-center"
+              >
+                <div className="space-y-3">
+                  <p className="font-bold text-lg text-sky-400">
+                    {translateSpecies(c.species, t)}
+                  </p>
+                  <p className="text-sm text-gray-300">
+                    {new Date(c.timestamp).toLocaleDateString()}
+                  </p>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-center gap-1.5 text-xs text-sky-300">
+                      <Zap size={12} className="text-sky-400" />
+                      <span className="font-semibold">{c.confidence.toFixed(0)}%</span>
+                      <span className="text-gray-400">{t('analyze.confidence')}</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-1.5 text-xs text-emerald-300">
+                      <Droplet size={12} className="text-emerald-400" />
+                      <span className="font-semibold">{c.health_score.toFixed(0)}%</span>
+                      <span className="text-gray-400">{t('history.healthScore', { defaultValue: 'Health' })}</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      ))}
+    </motion.div>
+  );
+};
 
 const AnalysisResults = ({ result, t }: { result: FishCatch; t: TFunction }) => (
   <div className="text-gray-300 text-sm">
@@ -197,14 +236,14 @@ export default function HistoryPage() {
       // Load local catches from localStorage
       const localCatches = loadLocalCatches().map((lc) => ({
         id: lc.id,
-        species: lc.species,
+        species: lc.speciesLabel || lc.species,
         confidence: lc.confidence ?? 0,
         latitude: lc.lat,
         longitude: lc.lng,
         timestamp: new Date(lc.createdAt).toISOString(),
         image_data: lc.image,
         health_score: lc.healthScore ?? 0,
-        estimated_weight: 0,
+        estimated_weight: lc.estimatedWeight ?? 0,
       }));
 
       // --- Combine database catches with public sample images ---

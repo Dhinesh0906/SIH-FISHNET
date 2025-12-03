@@ -4,15 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "setup": "node download-tinyllama-model.js",
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start:replit": "npx serve -s . --single --listen 0.0.0.0:3000"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
     "@huggingface/transformers": "^3.7.3",
+    "@mlc-ai/web-llm": "^0.2.80",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-aspect-ratio": "^1.1.7",

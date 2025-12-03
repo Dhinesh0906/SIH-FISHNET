@@ -24,3 +24,16 @@ dist-ssr
 *.sw?
 .env
 .venv/
+
+# Ignore big model binaries
+*.bin
+
+# Ignore offline model folders (we'll handle them via Releases later)
+offline-ai/models/
+dist/models/
+
+# Usual junk to ignore
+node_modules/
+dist/
+.local/
+.venv/
